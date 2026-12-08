@@ -3,7 +3,7 @@
   "short_name": "收信管理",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F1F5F9",
-  "theme_color": "#1B365D",
+  "background_color": "#E8FAFF",
+  "theme_color": "#004C63",
   "lang": "zh-Hant"
 }

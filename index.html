@@ -3,28 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#1B365D">
+  <meta name="theme-color" content="#004C63">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231B365D'/><text x='50%25' y='56%25' text-anchor='middle' font-size='34' fill='white'>✉</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23004C63'/><text x='50%25' y='56%25' text-anchor='middle' font-size='34' fill='%23ECD287'>✉</text></svg>">
   <title>Topminds 收信與領信管理系統</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
-      --navy: #1B365D;
-      --navy-dark: #132846;
-      --slate-bg: #F1F5F9;
+      --navy: #004C63;
+      --navy-dark: #004155;
+      --heading: #144E60;
+      --gold: #ECD287;
+      --gold-border: #D1B971;
+      --gold-text: #493700;
+      --slate-bg: #E8FAFF;
       --card: #FFFFFF;
-      --border: #E2E8F0;
-      --text: #0F172A;
-      --muted: #64748B;
+      --border: #C5E2EB;
+      --text: #262626;
+      --muted: #4A6B78;
       --green: #16A34A;
       --green-dark: #15803D;
-      --amber-bg: #FEF3C7;
-      --amber-tx: #92400E;
+      --amber-bg: #FBF1D1;
+      --amber-tx: #493700;
       --red: #DC2626;
-      --blue-soft: #EFF6FF;
+      --blue-soft: #DCF4FB;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -45,15 +49,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 2px 10px rgba(15,23,42,.15);
+      border-bottom: 2px solid var(--gold-border);
+      box-shadow: 0 2px 10px rgba(0,65,85,.18);
     }
-    .topbar h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .3px; }
-    .topbar .sub { font-size: 11px; opacity: .8; margin-top: 2px; }
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .3px; color: var(--gold); }
+    .topbar .sub { font-size: 11px; color: #CBE8F0; margin-top: 2px; }
     .topbar-actions { display: flex; gap: 8px; }
     .icon-btn {
-      background: rgba(255,255,255,.15);
+      background: rgba(255,255,255,.12);
       color: #fff;
-      border: 0;
+      border: 1px solid rgba(236,210,135,.38);
       border-radius: 8px;
       padding: 7px 10px;
       font-size: 12px;
@@ -75,7 +80,7 @@
       text-align: center;
     }
     .stat-num { font-size: 20px; font-weight: 800; color: var(--navy); line-height: 1.1; }
-    .stat-num.warn { color: #D97706; }
+    .stat-num.warn { color: #B8860B; }
     .stat-num.ok { color: var(--green); }
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
@@ -85,12 +90,12 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(15,23,42,.04);
+      box-shadow: 0 2px 8px rgba(0,76,99,.06);
     }
     .card-title {
       font-size: 15px;
       font-weight: 700;
-      color: var(--navy);
+      color: var(--heading);
       margin: 0 0 12px;
       display: flex;
       align-items: center;
@@ -101,28 +106,28 @@
       display: block;
       font-size: 13px;
       font-weight: 600;
-      color: #334155;
+      color: var(--heading);
       margin-bottom: 6px;
     }
     .req { color: var(--red); margin-left: 2px; }
     input[type="text"], input[type="password"], input[type="tel"], select, textarea {
       width: 100%;
       padding: 11px 12px;
-      border: 1px solid #CBD5E1;
+      border: 1px solid #B3D5E0;
       border-radius: 10px;
       font-size: 15px;
       background: #fff;
       color: var(--text);
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(27,54,93,.12); }
-    .search-input { margin-bottom: 6px; font-size: 14px !important; background: #F8FAFC !important; }
+    input:focus, select:focus, textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(0,76,99,.15); }
+    .search-input { margin-bottom: 6px; font-size: 14px !important; background: #F4FCFF !important; }
 
     .qty-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .qty-pill {
-      border: 1.5px solid #CBD5E1;
+      border: 1.5px solid #B3D5E0;
       background: #fff;
-      color: #334155;
+      color: var(--heading);
       border-radius: 10px;
       padding: 11px 0;
       font-size: 15px;
@@ -137,11 +142,11 @@
     }
 
     .photo-box {
-      border: 2px dashed #CBD5E1;
+      border: 2px dashed #9AC9D8;
       border-radius: 12px;
       padding: 14px;
       text-align: center;
-      background: #F8FAFC;
+      background: #F4FCFF;
     }
     .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .photo-preview {
@@ -171,12 +176,12 @@
       text-align: center;
     }
     .btn:disabled { opacity: .55; cursor: not-allowed; }
-    .btn-primary { background: var(--navy); color: #fff; }
-    .btn-primary:active { background: var(--navy-dark); }
+    .btn-primary { background: var(--gold); color: var(--gold-text); border: 1.5px solid var(--gold-border); }
+    .btn-primary:active { background: var(--gold-border); }
     .btn-wa { background: var(--green); color: #fff; }
     .btn-wa:active { background: var(--green-dark); }
     .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
-    .btn-soft { background: #E2E8F0; color: #1E293B; }
+    .btn-soft { background: #DDF3F9; color: var(--heading); }
     .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 8px; width: auto; }
 
     .badge {
@@ -186,10 +191,10 @@
       font-size: 11px;
       font-weight: 700;
     }
-    .badge-pending { background: var(--amber-bg); color: var(--amber-tx); }
+    .badge-pending { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--gold-border); }
     .badge-done { background: #DCFCE7; color: #166534; }
     .badge-unnotified { background: #FEE2E2; color: #991B1B; }
-    .badge-navy { background: #DBEAFE; color: #1E40AF; }
+    .badge-navy { background: #D7EFF7; color: var(--navy); }
 
     .confirm-banner {
       background: #ECFDF5;
@@ -235,14 +240,14 @@
       margin-bottom: 10px;
       background: #fff;
     }
-    .pickup-row.checked { border-color: var(--navy); background: #F8FAFC; }
+    .pickup-row.checked { border-color: var(--navy); background: #F4FCFF; }
     .pickup-row input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--navy); flex-shrink: 0; }
     .split-box {
       margin-top: 8px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #EFF6FF;
+      background: var(--blue-soft);
       padding: 5px 10px;
       border-radius: 8px;
       font-size: 12px;
@@ -253,7 +258,7 @@
 
     .summary-bar {
       background: var(--blue-soft);
-      border: 1px solid #BFDBFE;
+      border: 1px solid #9AC9D8;
       border-radius: 10px;
       padding: 12px;
       margin: 12px 0;
@@ -268,7 +273,7 @@
     .subtab {
       border: 1px solid var(--border);
       background: #fff;
-      color: #475569;
+      color: var(--muted);
       padding: 9px 4px;
       border-radius: 10px;
       font-size: 13px;
@@ -311,13 +316,14 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 100;
-      background: #0F172A;
+      background: var(--navy-dark);
       color: #fff;
+      border: 1px solid var(--gold-border);
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 6px 20px rgba(0,0,0,.22);
+      box-shadow: 0 6px 20px rgba(0,65,85,.28);
       max-width: 90%;
       text-align: center;
     }
@@ -325,7 +331,7 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(15,23,42,.65);
+      background: rgba(0,65,85,.62);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -358,8 +364,8 @@
       overflow: hidden;
       box-shadow: 0 4px 20px rgba(15,23,42,.08);
     }
-    .public-photo-head { background: var(--navy); color: #fff; padding: 18px 20px; }
-    .public-photo-head .sub { font-size: 12px; opacity: .82; margin-bottom: 4px; }
+    .public-photo-head { background: var(--navy); color: #fff; padding: 18px 20px; border-bottom: 3px solid var(--gold-border); }
+    .public-photo-head .sub { font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 4px; }
     .public-photo-head h1 { font-size: 18px; margin: 0; font-weight: 700; }
     .public-photo-meta {
       padding: 16px 20px;
@@ -371,9 +377,9 @@
     }
     .public-photo-meta .lbl { color: var(--muted); font-size: 11px; display: block; margin-bottom: 2px; }
     .public-photo-meta .val { font-weight: 600; color: var(--text); }
-    .public-photo-imgbox { padding: 14px; background: #0F172A; text-align: center; }
+    .public-photo-imgbox { padding: 14px; background: var(--navy-dark); text-align: center; }
     .public-photo-imgbox img { max-width: 100%; height: auto; border-radius: 10px; display: block; margin: 0 auto; }
-    .public-photo-foot { padding: 14px 20px; font-size: 12px; color: var(--muted); line-height: 1.6; background: #F8FAFC; }
+    .public-photo-foot { padding: 14px 20px; font-size: 12px; color: var(--muted); line-height: 1.6; background: #F4FCFF; }
   </style>
 </head>
 <body>
@@ -1526,7 +1532,7 @@
         var count = qr.getModuleCount();
         var quiet = 22;
         var cell = (size - quiet * 2) / count;
-        ctx.fillStyle = '#0F172A';
+        ctx.fillStyle = '#004155';
         for (var r = 0; r < count; r++) {
           for (var c = 0; c < count; c++) {
             if (qr.isDark(r, c)) {
@@ -1535,11 +1541,11 @@
           }
         }
       }
-      ctx.fillStyle = '#1B365D';
+      ctx.fillStyle = '#004C63';
       ctx.font = 'bold 16px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(client.companyName, size / 2, size + padTop + 18);
-      ctx.fillStyle = '#64748B';
+      ctx.fillStyle = '#4A6B78';
       ctx.font = '13px sans-serif';
       ctx.fillText('客戶編號：' + client.clientId + '（永久領信 QR）', size / 2, size + padTop + 42);
 
