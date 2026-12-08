@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231B365D'/><text x='50%25' y='56%25' text-anchor='middle' font-size='34' fill='white'>✉</text></svg>">
   <title>Topminds 收信與領信管理系統</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
@@ -764,6 +765,16 @@
         .replace(/'/g, '&#39;');
     }
 
+    function fmtTime(val) {
+      var s = String(val || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s;
+      var d = new Date(s);
+      if (isNaN(d.getTime())) return s;
+      function p(n) { return n < 10 ? '0' + n : '' + n; }
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
@@ -787,7 +798,7 @@
                 '<div class="public-photo-head"><div class="sub">' + esc(d.companyName) + ' 領信交收相片</div><h1>' + esc(d.company) + '（' + esc(d.clientId) + '）</h1></div>' +
                 '<div class="public-photo-meta">' +
                   '<div><span class="lbl">領信批次編號</span><span class="val">' + esc(d.batchId) + '</span></div>' +
-                  '<div><span class="lbl">領信時間</span><span class="val">' + esc(d.pickedAt) + '</span></div>' +
+                  '<div><span class="lbl">領信時間</span><span class="val">' + esc(fmtTime(d.pickedAt)) + '</span></div>' +
                   '<div><span class="lbl">本次交出封數</span><span class="val">' + esc(d.qty) + ' 封</span></div>' +
                   '<div><span class="lbl">領取人</span><span class="val">' + esc(d.collector) + '</span></div>' +
                 '</div>' +
@@ -802,7 +813,7 @@
                   '<div><span class="lbl">收信紀錄編號</span><span class="val">' + esc(d.recordId) + '</span></div>' +
                   '<div><span class="lbl">目前狀態</span><span class="badge ' + bClass + '">' + esc(d.status) + '</span></div>' +
                   '<div><span class="lbl">本張相片封數與類型</span><span class="val">' + esc(d.qty) + ' 封｜' + esc(d.displayType) + '</span></div>' +
-                  '<div><span class="lbl">收信時間</span><span class="val">' + esc(d.receivedAt) + '</span></div>' +
+                  '<div><span class="lbl">收信時間</span><span class="val">' + esc(fmtTime(d.receivedAt)) + '</span></div>' +
                 '</div>' +
                 '<div class="public-photo-imgbox"><img src="' + d.dataUri + '" alt="信封相片"></div>' +
                 '<div class="public-photo-foot">' + esc(d.pickupHint) + '<br>此頁面僅顯示單一信件相片，毋須登入 Google，保障貴司私隱。</div>' +
@@ -1223,7 +1234,7 @@
                 '<div class="item-title">' + esc(it.recordId) + '｜' + it.qty + ' 封（' + esc(it.displayType) + '）</div>' +
                 notifyBadge +
               '</div>' +
-              '<div class="item-sub">收信時間：' + esc(it.receivedAt) + '｜登記職員：' + esc(it.staff) + (it.note ? ('<br>備註：' + esc(it.note)) : '') + '</div>' +
+              '<div class="item-sub">收信時間：' + esc(fmtTime(it.receivedAt)) + '｜登記職員：' + esc(it.staff) + (it.note ? ('<br>備註：' + esc(it.note)) : '') + '</div>' +
               splitHtml +
               '<div class="item-actions">' +
                 '<button type="button" class="btn btn-outline btn-sm" onclick="previewPhoto(\'' + esc(it.fileId) + '\',\'' + esc(it.recordId + ' 信封原圖') + '\')">查看信封原圖</button>' +
@@ -1362,7 +1373,7 @@
                 '<div class="item-title">' + esc(r.companyName) + '（' + esc(r.clientId) + '）</div>' +
                 nBadge +
               '</div>' +
-              '<div class="item-sub">' + esc(r.recordId) + '｜' + r.qty + ' 封｜' + esc(r.displayType) + '<br>收信：' + esc(r.receivedAt) + '（' + esc(r.staff) + '）</div>' +
+              '<div class="item-sub">' + esc(r.recordId) + '｜' + r.qty + ' 封｜' + esc(r.displayType) + '<br>收信：' + esc(fmtTime(r.receivedAt)) + '（' + esc(r.staff) + '）</div>' +
               '<div class="item-actions">' +
                 '<button type="button" class="btn btn-outline btn-sm" onclick="previewPhoto(\'' + esc(r.fileId) + '\',\'' + esc(r.recordId) + '\')">睇原圖</button>' +
                 '<button type="button" class="btn btn-primary btn-sm" onclick="jumpToPickup(\'' + esc(r.clientId) + '\')">前往領信</button>' +
@@ -1381,7 +1392,7 @@
           var nBadge = isNotified ? '<span class="badge badge-done">已通知</span>' : '<span class="badge badge-unnotified">未通知</span>';
           var sBadge = r.status === '已領' ? '<span class="badge badge-navy">已領</span>' : '<span class="badge badge-pending">待領</span>';
           var notifyInfo = isNotified
-            ? ('通知時間：' + esc(r.notifiedAt) + (r.notifiedBy ? ('（' + esc(r.notifiedBy) + '）') : ''))
+            ? ('通知時間：' + esc(fmtTime(r.notifiedAt)) + (r.notifiedBy ? ('（' + esc(r.notifiedBy) + '）') : ''))
             : '尚未記錄通知，可按下方按鈕補發';
           return (
             '<div class="item-card">' +
@@ -1389,7 +1400,7 @@
                 '<div class="item-title">' + esc(r.companyName) + '（' + esc(r.recordId) + '）</div>' +
                 '<div>' + nBadge + ' ' + sBadge + '</div>' +
               '</div>' +
-              '<div class="item-sub">' + r.qty + ' 封｜' + esc(r.displayType) + '｜收信：' + esc(r.receivedAt) + '<br>' + notifyInfo + '</div>' +
+              '<div class="item-sub">' + r.qty + ' 封｜' + esc(r.displayType) + '｜收信：' + esc(fmtTime(r.receivedAt)) + '<br>' + notifyInfo + '</div>' +
               '<div class="item-actions">' +
                 '<button type="button" class="btn btn-outline btn-sm" onclick="previewPhoto(\'' + esc(r.fileId) + '\',\'' + esc(r.recordId) + '\')">睇原圖</button>' +
                 (r.whatsappUrl ? ('<a class="btn btn-wa btn-sm" href="' + esc(r.whatsappUrl) + '" target="_blank" rel="noopener noreferrer">開 WhatsApp</a>') : '') +
@@ -1418,7 +1429,7 @@
               '<div class="item-title">' + esc(p.batchId) + '｜' + esc(p.companyName) + '</div>' +
               '<span class="badge badge-done">已領 ' + p.qty + ' 封</span>' +
             '</div>' +
-            '<div class="item-sub">領信時間：' + esc(p.pickedAt) + '<br>領取人：' + esc(p.collectorName) + '｜經手職員：' + esc(p.staff) +
+            '<div class="item-sub">領信時間：' + esc(fmtTime(p.pickedAt)) + '<br>領取人：' + esc(p.collectorName) + '｜經手職員：' + esc(p.staff) +
               (p.note ? ('<br>備註：' + esc(p.note)) : '') + '</div>' +
             (p.handoverFileId ? ('<div class="item-actions"><button type="button" class="btn btn-outline btn-sm" onclick="previewPhoto(\'' + esc(p.handoverFileId) + '\',\'交收實物相片 ' + esc(p.batchId) + '\')">睇交收相片</button></div>') : '') +
             '<div style="margin-top:8px;">' + subItems + '</div>' +
