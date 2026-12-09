@@ -1,9 +1,9 @@
 {
-  "name": "Topminds 收信與領信管理系統",
-  "short_name": "收信管理",
+  "name": "Topminds 收信系統",
+  "short_name": "收信系統",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#E8FAFF",
-  "theme_color": "#004C63",
+  "theme_color": "#0E4C62",
   "lang": "zh-Hant"
 }

@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#004C63">
+  <meta name="theme-color" content="#0E4C62">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23004C63'/><text x='50%25' y='56%25' text-anchor='middle' font-size='34' fill='%23ECD287'>✉</text></svg>">
-  <title>Topminds 收信與領信管理系統</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230E4C62'/><text x='50%25' y='56%25' text-anchor='middle' font-size='34' fill='%23ECD287'>✉</text></svg>">
+  <title>Topminds 收信系統</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
-      --navy: #004C63;
-      --navy-dark: #004155;
+      --navy: #0E4C62;
+      --navy-dark: #093B4D;
       --heading: #144E60;
       --gold: #ECD287;
       --gold-border: #D1B971;
@@ -25,6 +25,8 @@
       --muted: #4A6B78;
       --green: #16A34A;
       --green-dark: #15803D;
+      --wechat: #07C160;
+      --wechat-dark: #059E4E;
       --amber-bg: #FBF1D1;
       --amber-tx: #493700;
       --red: #DC2626;
@@ -45,16 +47,38 @@
       z-index: 30;
       background: var(--navy);
       color: #fff;
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       border-bottom: 2px solid var(--gold-border);
       box-shadow: 0 2px 10px rgba(0,65,85,.18);
     }
-    .topbar h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .3px; color: var(--gold); }
-    .topbar .sub { font-size: 11px; color: #CBE8F0; margin-top: 2px; }
-    .topbar-actions { display: flex; gap: 8px; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-logo {
+      height: 24px;
+      width: auto;
+      max-width: 195px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 1;
+    }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      border-left: 1.5px solid rgba(236,210,135,.45);
+      padding-left: 8px;
+      white-space: nowrap;
+      letter-spacing: .5px;
+    }
+    .topbar-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .icon-btn {
       background: rgba(255,255,255,.12);
       color: #fff;
@@ -180,6 +204,10 @@
     .btn-primary:active { background: var(--gold-border); }
     .btn-wa { background: var(--green); color: #fff; }
     .btn-wa:active { background: var(--green-dark); }
+    .btn-email { background: var(--navy); color: #fff; border: 1.5px solid var(--gold-border); }
+    .btn-email:active { background: var(--navy-dark); }
+    .btn-wechat { background: var(--wechat); color: #fff; }
+    .btn-wechat:active { background: var(--wechat-dark); }
     .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
     .btn-soft { background: #DDF3F9; color: var(--heading); }
     .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 8px; width: auto; }
@@ -272,6 +300,59 @@
       margin-top: 3px;
       line-height: 1.45;
     }
+    .channel-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .channel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      gap: 6px;
+    }
+    .channel-lbl { font-size: 13px; font-weight: 700; color: var(--heading); }
+    .channel-hint { font-size: 11px; color: var(--muted); }
+    .channel-pills { display: flex; gap: 8px; }
+    .ch-pill {
+      flex: 1;
+      border: 1.5px solid #B3D5E0;
+      background: #F4FCFF;
+      color: var(--heading);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .ch-pill.active-WhatsApp { background: var(--green); color: #fff; border-color: var(--green-dark); }
+    .ch-pill.active-Email { background: var(--navy); color: #fff; border-color: var(--navy-dark); }
+    .ch-pill.active-WeChat { background: var(--wechat); color: #fff; border-color: var(--wechat-dark); }
+    .tag-def {
+      display: inline-block;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.22);
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    .ch-detail {
+      margin-top: 10px;
+      background: #F4FCFF;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 12px;
+      color: var(--heading);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .ch-detail strong { color: var(--navy-dark); }
 
     .item-card {
       border: 1px solid var(--border);
@@ -439,9 +520,9 @@
 </head>
 <body>
   <div id="topbar" class="topbar">
-    <div>
-      <h1 id="appTitle">Topminds 收信管理</h1>
-      <div class="sub" id="appSub">Google 帳戶自託管半自動系統</div>
+    <div class="brand-wrap">
+      <img src="logo.png" alt="TOP MINDS" class="brand-logo">
+      <span class="brand-title" id="appTitle">收信系統</span>
     </div>
     <div class="topbar-actions">
       <button class="icon-btn" onclick="refreshAll()">重整</button>
@@ -575,8 +656,11 @@
             <div class="kv"><span class="k">目前累計待領</span><span class="v" id="cfTotalPending" style="color:var(--navy);">-</span></div>
           </div>
           <div id="cfBatchList" class="batch-list"></div>
+          <div id="cfChannelBox" class="channel-box"></div>
           <div class="stack">
             <a id="cfWhatsappLink" class="btn btn-wa" href="#" target="_blank" rel="noopener noreferrer">一撳開啟 WhatsApp 通知客戶</a>
+            <button type="button" class="btn btn-email hidden" id="cfSendEmailBtn" onclick="sendBatchEmailNow()">一撳透過電郵發送通知（寄出即自動標記已通知）</button>
+            <button type="button" class="btn btn-wechat hidden" id="cfCopyWechatBtn" onclick="copyBatchWechatText()">一鍵複製通知文字（貼去 WeChat 發送）</button>
             <button type="button" class="btn btn-primary" id="cfAddAnotherBtn" onclick="addAnotherPhotoForSameClient()">＋ 繼續拍同一客戶下一張相（合併發送）</button>
             <button type="button" class="btn btn-outline" id="cfMarkNotifiedBtn" onclick="confirmJustNotified()">發送後按此：確認已發送通知</button>
             <button type="button" class="btn btn-soft" onclick="resetReceiveForm()">完成並登記下一位客戶</button>
@@ -735,8 +819,25 @@
         <input type="text" id="acName" placeholder="例如：明輝貿易有限公司">
       </div>
       <div class="field">
-        <label>WhatsApp 號碼<span class="req">*</span></label>
+        <label>WhatsApp 號碼（至少填一項聯絡方式）</label>
         <input type="tel" id="acPhone" placeholder="例如：85291234567 或 91234567">
+      </div>
+      <div class="field">
+        <label>Email 地址（選填，多個請用逗號分隔）</label>
+        <input type="text" id="acEmail" placeholder="例如：info@company.com, boss@company.com">
+      </div>
+      <div class="field">
+        <label>WeChat 聯絡（選填，填微信群名或暱稱）</label>
+        <input type="text" id="acWechat" placeholder="例如：陳生 / C002 收信群">
+      </div>
+      <div class="field">
+        <label>預設通知方式（留空則自動優先 WhatsApp → Email → WeChat）</label>
+        <select id="acDefaultChannel">
+          <option value="">自動優先（有 WhatsApp 預設 WhatsApp）</option>
+          <option value="WhatsApp">指定預設：WhatsApp</option>
+          <option value="Email">指定預設：Email</option>
+          <option value="WeChat">指定預設：WeChat</option>
+        </select>
       </div>
       <div class="field">
         <label>客戶編號（留空自動遞增 C00X）</label>
@@ -784,6 +885,7 @@
       pkPhotoBase64: '',
       lastSubmit: null,
       batchSubmits: [],
+      activeChannel: '',
       pickupData: null,
       auditData: null,
       auditSub: 'pending',
@@ -876,13 +978,10 @@
       return null;
     }
 
-    function buildWhatsappUrlForRecords(records, totalPending, phoneOverride) {
+    function buildNotificationText(records, totalPending) {
       if (!records || !records.length) return '';
       var first = records[0];
       var clientObj = getClientById(first.clientId);
-      var phone = cleanClientPhone(phoneOverride || first.whatsappPhone || (clientObj ? clientObj.whatsapp : ''));
-      if (!phone) return '';
-
       var companyName = first.companyName || (clientObj ? clientObj.companyName : '');
       var clientId = first.clientId;
       var pendingNum = (typeof totalPending === 'number' && !isNaN(totalPending))
@@ -925,7 +1024,75 @@
         lines.push('');
         lines.push(hint);
       }
-      return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
+      return lines.join('\n');
+    }
+
+    function buildWhatsappUrlForRecords(records, totalPending, phoneOverride) {
+      if (!records || !records.length) return '';
+      var first = records[0];
+      var clientObj = getClientById(first.clientId);
+      var phone = cleanClientPhone(phoneOverride || first.whatsappPhone || (clientObj ? clientObj.whatsapp : ''));
+      if (!phone) return '';
+      var text = buildNotificationText(records, totalPending);
+      return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+    }
+
+    function getClientChannelConfig(clientId, fallbackInfo) {
+      var cObj = getClientById(clientId) || {};
+      var fb = fallbackInfo || {};
+      var whatsapp = cleanClientPhone(cObj.whatsapp || fb.whatsappPhone || '');
+      var email = String(cObj.email || fb.email || '').trim();
+      var wechat = String(cObj.wechat || fb.wechat || '').trim();
+      var rawDef = String(cObj.defaultChannel || fb.defaultChannel || '').trim();
+
+      var available = [];
+      if (whatsapp) available.push('WhatsApp');
+      if (email) available.push('Email');
+      if (wechat) available.push('WeChat');
+
+      var defaultCh = '';
+      var isExplicit = false;
+      if (rawDef && available.indexOf(rawDef) !== -1) {
+        defaultCh = rawDef;
+        isExplicit = true;
+      } else if (available.length) {
+        defaultCh = available[0]; // 自動優先順序：WhatsApp -> Email -> WeChat
+      }
+      return {
+        whatsapp: whatsapp,
+        email: email,
+        wechat: wechat,
+        available: available,
+        defaultChannel: defaultCh,
+        isExplicitDefault: isExplicit,
+      };
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(function () { showToast(successMsg || '已複製通知文字'); })
+          .catch(function () { fallbackCopyText(text, successMsg); });
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyText(text, successMsg) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已複製通知文字');
+      } catch (e) {
+        showToast('複製失敗，請手動長按複製');
+      }
+      document.body.removeChild(ta);
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -948,7 +1115,7 @@
           if (isHandover) {
             document.getElementById('publicPhotoBox').innerHTML =
               '<div class="public-photo-card">' +
-                '<div class="public-photo-head"><div class="sub">' + esc(d.companyName) + ' 領信交收相片</div><h1>' + esc(d.company) + '（' + esc(d.clientId) + '）</h1></div>' +
+                '<div class="public-photo-head"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><img src="logo.png" alt="TOP MINDS" style="height:22px;width:auto;max-width:190px;object-fit:contain;"><span style="font-size:12px;font-weight:700;color:var(--gold);border-left:1.5px solid rgba(236,210,135,.45);padding-left:8px;">收信系統</span></div><div class="sub">領信交收相片</div><h1>' + esc(d.company) + '（' + esc(d.clientId) + '）</h1></div>' +
                 '<div class="public-photo-meta">' +
                   '<div><span class="lbl">領信批次編號</span><span class="val">' + esc(d.batchId) + '</span></div>' +
                   '<div><span class="lbl">領信時間</span><span class="val">' + esc(fmtTime(d.pickedAt)) + '</span></div>' +
@@ -961,7 +1128,7 @@
             var bClass = d.status === '待領' ? 'badge-pending' : 'badge-done';
             document.getElementById('publicPhotoBox').innerHTML =
               '<div class="public-photo-card">' +
-                '<div class="public-photo-head"><div class="sub">' + esc(d.companyName) + ' 收信通知相片</div><h1>' + esc(d.company) + '（' + esc(d.clientId) + '）</h1></div>' +
+                '<div class="public-photo-head"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><img src="logo.png" alt="TOP MINDS" style="height:22px;width:auto;max-width:190px;object-fit:contain;"><span style="font-size:12px;font-weight:700;color:var(--gold);border-left:1.5px solid rgba(236,210,135,.45);padding-left:8px;">收信系統</span></div><div class="sub">收信通知相片</div><h1>' + esc(d.company) + '（' + esc(d.clientId) + '）</h1></div>' +
                 '<div class="public-photo-meta">' +
                   '<div><span class="lbl">收信紀錄編號</span><span class="val">' + esc(d.recordId) + '</span></div>' +
                   '<div><span class="lbl">目前狀態</span><span class="badge ' + bClass + '">' + esc(d.status) + '</span></div>' +
@@ -997,8 +1164,8 @@
         .then(function (info) {
           state.companyName = info.companyName || 'Topminds';
           state.pinRequired = Boolean(info.pinRequired);
-          document.getElementById('appTitle').textContent = state.companyName + ' 收信管理';
-          document.title = state.companyName + ' 收信與領信管理系統';
+          document.getElementById('appTitle').textContent = '收信系統';
+          document.title = state.companyName + ' 收信系統';
           document.getElementById('loadingView').classList.add('hidden');
 
           if (!state.pinRequired) {
@@ -1102,7 +1269,7 @@
       state.staffList = data.staffList || ['職員A'];
       state.clients = data.clients || [];
 
-      document.getElementById('appTitle').textContent = state.companyName + ' 收信管理';
+      document.getElementById('appTitle').textContent = '收信系統';
       document.getElementById('stPending').textContent = data.summary.totalPending;
       document.getElementById('stUnnotified').textContent = data.summary.unnotifiedCount;
       document.getElementById('stTodayIn').textContent = data.summary.todayReceived;
@@ -1279,9 +1446,13 @@
             photoUrl: res.photoUrl,
             totalPending: res.totalPending,
             whatsappPhone: res.whatsappPhone,
+            email: res.email || '',
+            wechat: res.wechat || '',
+            defaultChannel: res.defaultChannel || '',
             thumbDataUrl: state.recvPhotoBase64,
             notified: false,
           });
+          state.activeChannel = '';
           showReceiveConfirmation();
           apiCall('bootstrap').then(applyBootstrap).catch(function () {});
         })
@@ -1298,11 +1469,15 @@
       var latest = items[items.length - 1];
       var batchQty = items.reduce(function (s, x) { return s + (parseInt(x.qty, 10) || 1); }, 0);
       var unnotifiedItems = items.filter(function (x) { return !x.notified; });
+      var chCfg = getClientChannelConfig(latest.clientId, latest);
+      if (!state.activeChannel || chCfg.available.indexOf(state.activeChannel) === -1) {
+        state.activeChannel = chCfg.defaultChannel;
+      }
 
       document.getElementById('sameClientBatchBanner').classList.add('hidden');
       document.getElementById('cfHeading').textContent = items.length > 1
         ? ('已連續登記 ' + items.length + ' 張相！可一撳合併通知')
-        : '已登記成功！請即時通知客戶';
+        : '已登記成功！請選擇渠道通知客戶';
       document.getElementById('cfCompany').textContent = latest.companyName + '（' + latest.clientId + '）';
       document.getElementById('cfRecordId').textContent = items.length > 1
         ? (items[0].recordId + ' 等 ' + items.length + ' 筆')
@@ -1328,9 +1503,151 @@
         );
       }).join('');
 
-      var waUrl = buildWhatsappUrlForRecords(items, latest.totalPending, latest.whatsappPhone);
+      renderBatchChannelUI(items, latest, batchQty, unnotifiedItems, chCfg);
+
+      document.getElementById('receiveFormCard').classList.add('hidden');
+      document.getElementById('receiveConfirmCard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectBatchChannel(ch) {
+      state.activeChannel = ch;
+      showReceiveConfirmation();
+    }
+
+    function renderBatchChannelUI(items, latest, batchQty, unnotifiedItems, chCfg) {
+      var box = document.getElementById('cfChannelBox');
       var waEl = document.getElementById('cfWhatsappLink');
-      if (waUrl) {
+      var emailBtn = document.getElementById('cfSendEmailBtn');
+      var wechatBtn = document.getElementById('cfCopyWechatBtn');
+      var addAnotherBtn = document.getElementById('cfAddAnotherBtn');
+      var mkBtn = document.getElementById('cfMarkNotifiedBtn');
+
+      waEl.classList.add('hidden');
+      emailBtn.classList.add('hidden');
+      wechatBtn.classList.add('hidden');
+      mkBtn.classList.remove('hidden');
+
+      if (!chCfg.available.length) {
+        box.innerHTML =
+          '<div class="channel-head"><span class="channel-lbl">通知方式</span><span class="channel-hint">資料庫尚未填聯絡資料</span></div>' +
+          '<div class="ch-detail">此客戶在 Google Sheet「客戶資料」尚未填寫 WhatsApp、Email 或 WeChat。你仍可先按下方按鈕複製通知文字手動發送。</div>';
+        wechatBtn.textContent = '一鍵複製通知文字（手動貼上發送）';
+        wechatBtn.classList.remove('hidden');
+        addAnotherBtn.textContent = '＋ 繼續拍同一客戶下一張相（合併發送）';
+      } else {
+        var pillsHtml = chCfg.available.map(function (ch) {
+          var isActive = ch === state.activeChannel;
+          var tag = '';
+          if (chCfg.available.length === 1) {
+            tag = '<span class="tag-def">唯一渠道</span>';
+          } else if (ch === chCfg.defaultChannel) {
+            tag = '<span class="tag-def">' + (chCfg.isExplicitDefault ? '指定預設' : '預設') + '</span>';
+          }
+          return '<button type="button" class="ch-pill ' + (isActive ? ('active-' + ch) : '') + '" onclick="selectBatchChannel(\'' + ch + '\')">' + ch + tag + '</button>';
+        }).join('');
+
+        var detailHtml = '';
+        var active = state.activeChannel;
+        if (active === 'WhatsApp') {
+          var waUrl = buildWhatsappUrlForRecords(items, latest.totalPending, chCfg.whatsapp);
+          detailHtml = '<strong>收件 WhatsApp：</strong>' + esc(chCfg.whatsapp) + '<br><strong>訊息內容：</strong>' +
+            (items.length > 1 ? ('已自動合併 ' + items.length + ' 張相連結＋累計待領 ' + latest.totalPending + ' 封') : ('單張相片免登入連結＋累計待領 ' + latest.totalPending + ' 封'));
+          waEl.href = waUrl;
+          waEl.textContent = items.length > 1
+            ? ('一撳開啟 WhatsApp 通知客戶（' + items.length + ' 張相／' + batchQty + ' 封）')
+            : '一撳開啟 WhatsApp 通知客戶';
+          waEl.classList.remove('hidden');
+          addAnotherBtn.textContent = '＋ 繼續拍同一客戶下一張相（合併發送）';
+        } else if (active === 'Email') {
+          var subj = '【' + state.companyName + ' 收信通知】' + latest.companyName + '（' + latest.clientId + '）— 新收 ' + batchQty + ' 封信件';
+          detailHtml =
+            '<strong>收件電郵：</strong>' + esc(chCfg.email) + '<br>' +
+            '<strong>電郵主旨：</strong>' + esc(subj) + '<br>' +
+            '<strong>附件設定：</strong>附免登入睇相連結＋直接內附信封相片';
+          emailBtn.disabled = false;
+          emailBtn.textContent = items.length > 1
+            ? ('一撳透過電郵合併發送（' + items.length + ' 張相／寄出即自動標記已通知）')
+            : '一撳透過電郵發送通知（寄出即自動標記已通知）';
+          emailBtn.classList.remove('hidden');
+          addAnotherBtn.textContent = '＋ 繼續拍同一客戶下一張相（合併入同一封電郵）';
+          if (!unnotifiedItems.length) {
+            emailBtn.textContent = '再補發一次通知電郵';
+          }
+          mkBtn.classList.add('hidden');
+        } else if (active === 'WeChat') {
+          detailHtml =
+            '<strong>微信聯絡提示：</strong>' + esc(chCfg.wechat) + '<br>' +
+            '<strong>操作方式：</strong>按下方掣即複製整段通知文字連免登入相片連結，切去 WeChat 貼上即可';
+          wechatBtn.textContent = items.length > 1
+            ? ('一鍵複製合併通知文字（' + items.length + ' 張相／貼去 WeChat）')
+            : '一鍵複製通知文字（貼去 WeChat 發送）';
+          wechatBtn.classList.remove('hidden');
+          addAnotherBtn.textContent = '＋ 繼續拍同一客戶下一張相（合併複製）';
+        }
+
+        box.innerHTML =
+          '<div class="channel-head">' +
+            '<span class="channel-lbl">通知方式（按資料庫自動顯示）</span>' +
+            '<span class="channel-hint">' + (chCfg.available.length > 1 ? '點擊可臨時切換' : '僅顯示已有資料') + '</span>' +
+          '</div>' +
+          '<div class="channel-pills">' + pillsHtml + '</div>' +
+          '<div class="ch-detail">' + detailHtml + '</div>';
+      }
+
+      if (!unnotifiedItems.length) {
+        mkBtn.disabled = true;
+        mkBtn.textContent = '本批全部紀錄已確認通知';
+      } else {
+        var chLabel = state.activeChannel ? ('（' + state.activeChannel + '）') : '';
+        mkBtn.disabled = false;
+        mkBtn.textContent = items.length > 1
+          ? ('發送後按此：一次過標記全部 ' + unnotifiedItems.length + ' 筆已通知' + chLabel)
+          : ('發送後按此：確認已通知' + chLabel);
+      }
+    }
+
+    function sendBatchEmailNow() {
+      var items = state.batchSubmits;
+      if (!items.length) return;
+      var latest = items[items.length - 1];
+      var btn = document.getElementById('cfSendEmailBtn');
+      btn.disabled = true;
+      btn.textContent = '正在透過 Gmail 發送通知電郵及附件...';
+      var staffName = document.getElementById('recvStaffSelect').value;
+
+      apiCall('sendEmailNotification', {
+        payload: {
+          clientId: latest.clientId,
+          recordIds: items.map(function (x) { return x.recordId; }),
+          staffName: staffName,
+        },
+      })
+        .then(function (res) {
+          items.forEach(function (it) { it.notified = true; });
+          showReceiveConfirmation();
+          showToast('電郵已發送至 ' + res.sentTo + '，並已自動標記已通知！', 4000);
+          apiCall('bootstrap').then(applyBootstrap).catch(function () {});
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = '一撳透過電郵發送通知（寄出即自動標記已通知）';
+          var msg = (err && err.message) ? err.message : String(err);
+          if (msg.indexOf('不支援的操作') !== -1) {
+            showToast('請先將 Google Drive 內新版 Code.gs (v2.1) 更新至 Apps Script 即可啟用一撳寄 Email！', 5000);
+          } else {
+            handleRpcError(err);
+          }
+        });
+    }
+
+    function copyBatchWechatText() {
+      var items = state.batchSubmits;
+      if (!items.length) return;
+      var latest = items[items.length - 1];
+      var txt = buildNotificationText(items, latest.totalPending);
+      copyTextToClipboard(txt, '已複製通知文字，可直接貼去 WeChat 發送！');
+    }
         waEl.href = waUrl;
         waEl.textContent = items.length > 1
           ? ('一撳合併發送 WhatsApp（共 ' + items.length + ' 張相／' + batchQty + ' 封）')
@@ -1397,9 +1714,10 @@
       btn.disabled = true;
       btn.textContent = '正在記錄 ' + targets.length + ' 筆通知狀態...';
       var staffName = document.getElementById('recvStaffSelect').value;
+      var ch = state.activeChannel || 'WhatsApp';
 
       Promise.all(targets.map(function (it) {
-        return apiCall('markNotified', { recordId: it.recordId, staffName: staffName })
+        return apiCall('markNotified', { recordId: it.recordId, staffName: staffName, channel: ch })
           .then(function (res) { it.notified = true; return res; });
       }))
         .then(function (results) {
@@ -1423,6 +1741,7 @@
       state.recvPhotoBase64 = '';
       state.lastSubmit = null;
       state.batchSubmits = [];
+      state.activeChannel = '';
       document.getElementById('sameClientBatchBanner').classList.add('hidden');
       document.getElementById('recvCameraInput').value = '';
       document.getElementById('recvGalleryInput').value = '';
@@ -1657,6 +1976,7 @@
           var grp = unnotifiedGroups[cid].slice().reverse();
           if (grp.length < 2) return;
           var cObj = getClientById(cid);
+          var chCfg = getClientChannelConfig(cid);
           var grpQty = grp.reduce(function (s, x) { return s + (parseInt(x.qty, 10) || 1); }, 0);
           var mergedWa = buildWhatsappUrlForRecords(grp, cObj ? cObj.pendingCount : grpQty);
           var idsCsv = grp.map(function (x) { return x.recordId; }).join(',');
@@ -1666,9 +1986,11 @@
                 '<div class="merge-card-title">' + esc(grp[0].companyName) + '（' + esc(cid) + '）</div>' +
                 '<span class="badge badge-unnotified">' + grp.length + ' 筆未通知</span>' +
               '</div>' +
-              '<div class="merge-card-sub">共 ' + grp.length + ' 張相／' + grpQty + ' 封（' + esc(idsCsv.replace(/,/g, '、')) + '），可合併成一條 WhatsApp 發送：</div>' +
+              '<div class="merge-card-sub">共 ' + grp.length + ' 張相／' + grpQty + ' 封（' + esc(idsCsv.replace(/,/g, '、')) + '），可一撳合併通知：</div>' +
               '<div class="item-actions">' +
-                (mergedWa ? ('<a class="btn btn-wa btn-sm" href="' + esc(mergedWa) + '" target="_blank" rel="noopener noreferrer">合併發送 WhatsApp</a>') : '') +
+                (mergedWa ? ('<a class="btn btn-wa btn-sm" href="' + esc(mergedWa) + '" target="_blank" rel="noopener noreferrer">合併 WhatsApp</a>') : '') +
+                (chCfg.email ? ('<button type="button" class="btn btn-email btn-sm" onclick="sendAuditEmail(\'' + esc(cid) + '\',\'' + esc(idsCsv) + '\')">合併寄 Email</button>') : '') +
+                (chCfg.wechat ? ('<button type="button" class="btn btn-wechat btn-sm" onclick="copyAuditWechat(\'' + esc(cid) + '\',\'' + esc(idsCsv) + '\')">複製 WeChat</button>') : '') +
                 '<button type="button" class="btn btn-primary btn-sm" onclick="markAuditBatchNotified(\'' + esc(idsCsv) + '\')">全部標記已通知</button>' +
               '</div>' +
             '</div>';
@@ -1682,6 +2004,7 @@
             ? ('通知時間：' + esc(fmtTime(r.notifiedAt)) + (r.notifiedBy ? ('（' + esc(r.notifiedBy) + '）') : ''))
             : '尚未記錄通知，可按下方按鈕補發';
           var cObj = getClientById(r.clientId);
+          var chCfg = getClientChannelConfig(r.clientId);
           var cleanWa = buildWhatsappUrlForRecords([r], cObj ? cObj.pendingCount : undefined) || r.whatsappUrl;
           return (
             '<div class="item-card">' +
@@ -1693,6 +2016,8 @@
               '<div class="item-actions">' +
                 '<button type="button" class="btn btn-outline btn-sm" onclick="previewPhoto(\'' + esc(r.fileId) + '\',\'' + esc(r.recordId) + '\')">睇原圖</button>' +
                 (cleanWa ? ('<a class="btn btn-wa btn-sm" href="' + esc(cleanWa) + '" target="_blank" rel="noopener noreferrer">開 WhatsApp</a>') : '') +
+                (chCfg.email ? ('<button type="button" class="btn btn-email btn-sm" onclick="sendAuditEmail(\'' + esc(r.clientId) + '\',\'' + esc(r.recordId) + '\')">寄 Email</button>') : '') +
+                (chCfg.wechat ? ('<button type="button" class="btn btn-wechat btn-sm" onclick="copyAuditWechat(\'' + esc(r.clientId) + '\',\'' + esc(r.recordId) + '\')">複製 WeChat</button>') : '') +
                 (!isNotified ? ('<button type="button" class="btn btn-primary btn-sm" onclick="markAuditNotified(\'' + esc(r.recordId) + '\')">標記已通知</button>') : '') +
               '</div>' +
             '</div>'
@@ -1754,6 +2079,41 @@
         .catch(handleRpcError);
     }
 
+    function sendAuditEmail(cid, idsCsv) {
+      var ids = String(idsCsv || '').split(',').filter(Boolean);
+      if (!cid || !ids.length) return;
+      var staffName = document.getElementById('recvStaffSelect').value || state.staffList[0];
+      showToast('正在發送通知電郵...');
+      apiCall('sendEmailNotification', {
+        payload: { clientId: cid, recordIds: ids, staffName: staffName },
+      })
+        .then(function (res) {
+          showToast('電郵已發送至 ' + res.sentTo + '，並已標記已通知', 4000);
+          loadAudit();
+          apiCall('bootstrap').then(applyBootstrap).catch(function () {});
+        })
+        .catch(function (err) {
+          var msg = (err && err.message) ? err.message : String(err);
+          if (msg.indexOf('不支援的操作') !== -1) {
+            showToast('請先將新版 Code.gs (v2.1) 更新至 Apps Script 即可啟用寄 Email', 4500);
+          } else {
+            handleRpcError(err);
+          }
+        });
+    }
+
+    function copyAuditWechat(cid, idsCsv) {
+      if (!state.auditData) return;
+      var ids = String(idsCsv || '').split(',').filter(Boolean);
+      var recs = (state.auditData.notifications || []).filter(function (r) {
+        return r.clientId === cid && ids.indexOf(r.recordId) !== -1;
+      }).reverse();
+      if (!recs.length) return;
+      var cObj = getClientById(cid);
+      var txt = buildNotificationText(recs, cObj ? cObj.pendingCount : undefined);
+      copyTextToClipboard(txt, '已複製通知文字，可直接貼去 WeChat 發送！');
+    }
+
     function jumpToPickup(cid) {
       switchTab('pickup');
       document.getElementById('pickupClientSelect').value = cid;
@@ -1780,7 +2140,7 @@
     function renderClientsList() {
       var kw = (document.getElementById('clientListSearch').value || '').trim().toLowerCase();
       var list = state.clients.filter(function (c) {
-        return !kw || (c.clientId + ' ' + c.companyName + ' ' + c.whatsapp + ' ' + c.boxNo).toLowerCase().indexOf(kw) !== -1;
+        return !kw || (c.clientId + ' ' + c.companyName + ' ' + c.whatsapp + ' ' + (c.email || '') + ' ' + (c.wechat || '') + ' ' + c.boxNo).toLowerCase().indexOf(kw) !== -1;
       });
       var box = document.getElementById('clientsList');
       if (!list.length) { box.innerHTML = '<div class="empty-tip">找不到符合條件的客戶。</div>'; return; }
@@ -1788,13 +2148,18 @@
         var badge = c.pendingCount > 0
           ? '<span class="badge badge-pending">待領 ' + c.pendingCount + ' 封</span>'
           : '<span class="badge badge-done">待領 0 封</span>';
+        var chParts = [];
+        if (c.whatsapp) chParts.push('WhatsApp：' + c.whatsapp);
+        if (c.email) chParts.push('Email：' + c.email);
+        if (c.wechat) chParts.push('WeChat：' + c.wechat);
+        var chText = chParts.length ? chParts.join('｜') : '尚未填寫聯絡方式';
         return (
           '<div class="item-card">' +
             '<div class="item-top">' +
               '<div class="item-title">' + esc(c.companyName) + '</div>' +
               badge +
             '</div>' +
-            '<div class="item-sub">編號：' + esc(c.clientId) + (c.boxNo ? ('｜信格：' + esc(c.boxNo)) : '') + '｜WhatsApp：' + esc(c.whatsapp || '未填') + '</div>' +
+            '<div class="item-sub">編號：' + esc(c.clientId) + (c.boxNo ? ('｜信格：' + esc(c.boxNo)) : '') + (c.defaultChannel ? ('｜預設：' + esc(c.defaultChannel)) : '') + '<br>' + esc(chText) + '</div>' +
             '<div class="item-actions">' +
               '<button type="button" class="btn btn-primary btn-sm" onclick="showClientQr(\'' + esc(c.clientId) + '\')">專屬 QR 碼</button>' +
               '<button type="button" class="btn btn-outline btn-sm" onclick="jumpToPickup(\'' + esc(c.clientId) + '\')">領信核對</button>' +
@@ -1870,7 +2235,7 @@
     }
 
     function openAddClientModal() {
-      ['acName', 'acPhone', 'acId', 'acBox', 'acNote'].forEach(function (id) {
+      ['acName', 'acPhone', 'acEmail', 'acWechat', 'acDefaultChannel', 'acId', 'acBox', 'acNote'].forEach(function (id) {
         document.getElementById(id).value = '';
       });
       openModal('addClientModal');
@@ -1879,7 +2244,11 @@
     function saveNewClient() {
       var name = document.getElementById('acName').value.trim();
       var phone = document.getElementById('acPhone').value.trim();
-      if (!name || !phone) { showToast('請填寫公司名稱與 WhatsApp 號碼'); return; }
+      var email = document.getElementById('acEmail').value.trim();
+      var wechat = document.getElementById('acWechat').value.trim();
+      var defaultChannel = document.getElementById('acDefaultChannel').value.trim();
+      if (!name) { showToast('請填寫公司名稱'); return; }
+      if (!phone && !email && !wechat) { showToast('請至少填寫 WhatsApp、Email 或 WeChat 其中一項'); return; }
       var btn = document.getElementById('acSaveBtn');
       btn.disabled = true;
       btn.textContent = '儲存中...';
@@ -1887,6 +2256,9 @@
         payload: {
           companyName: name,
           whatsapp: phone,
+          email: email,
+          wechat: wechat,
+          defaultChannel: defaultChannel,
           clientId: document.getElementById('acId').value.trim(),
           boxNo: document.getElementById('acBox').value.trim(),
           note: document.getElementById('acNote').value.trim(),
