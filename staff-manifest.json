@@ -1,0 +1,9 @@
+{
+  "name": "Top Minds 收信系統",
+  "short_name": "收信系統",
+  "start_url": "./ops-8f3k9m.html",
+  "display": "standalone",
+  "background_color": "#E8FAFF",
+  "theme_color": "#0E4C62",
+  "lang": "zh-Hant"
+}
