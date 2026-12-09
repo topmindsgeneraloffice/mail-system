@@ -1648,31 +1648,6 @@
       var txt = buildNotificationText(items, latest.totalPending);
       copyTextToClipboard(txt, '已複製通知文字，可直接貼去 WeChat 發送！');
     }
-        waEl.href = waUrl;
-        waEl.textContent = items.length > 1
-          ? ('一撳合併發送 WhatsApp（共 ' + items.length + ' 張相／' + batchQty + ' 封）')
-          : '一撳開啟 WhatsApp 通知客戶';
-        waEl.classList.remove('hidden');
-      } else {
-        waEl.classList.add('hidden');
-        showToast('此客戶未填寫 WhatsApp 電話號碼', 3500);
-      }
-
-      var mkBtn = document.getElementById('cfMarkNotifiedBtn');
-      if (!unnotifiedItems.length) {
-        mkBtn.disabled = true;
-        mkBtn.textContent = '本批全部紀錄已確認通知';
-      } else {
-        mkBtn.disabled = false;
-        mkBtn.textContent = items.length > 1
-          ? ('發送後按此：一次過標記全部 ' + unnotifiedItems.length + ' 筆已通知')
-          : '發送後按此：確認已發送通知';
-      }
-
-      document.getElementById('receiveFormCard').classList.add('hidden');
-      document.getElementById('receiveConfirmCard').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
 
     function addAnotherPhotoForSameClient() {
       if (!state.batchSubmits.length) { resetReceiveForm(); return; }
