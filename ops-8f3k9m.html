@@ -2429,6 +2429,67 @@
       }).join('');
     }
 
+    function wrapCanvasParagraph(ctx, text, maxWidth) {
+      var str = String(text || '').trim();
+      if (!str) return [];
+      if (ctx.measureText(str).width <= maxWidth) return [str];
+      var tokens = str.match(/[A-Za-z0-9&.,'’\-]+|\s+|./g) || [str];
+      var lines = [];
+      var current = '';
+      for (var i = 0; i < tokens.length; i++) {
+        var tok = tokens[i];
+        if (/^\s+$/.test(tok)) {
+          if (!current) continue;
+          tok = ' ';
+        }
+        var candidate = current + tok;
+        if (ctx.measureText(candidate.trim()).width <= maxWidth) {
+          current = candidate;
+        } else {
+          if (current.trim()) {
+            if (/^[)）\],.，。]$/.test(tok) && lines.length >= 0) {
+              // Avoid orphan closing bracket on a new line if possible
+              lines.push(current.trim() + tok);
+              current = '';
+              continue;
+            }
+            lines.push(current.trim());
+            current = '';
+          }
+          if (ctx.measureText(tok.trim()).width > maxWidth) {
+            var chars = tok.trim().split('');
+            var chunk = '';
+            for (var j = 0; j < chars.length; j++) {
+              if (ctx.measureText(chunk + chars[j]).width <= maxWidth || !chunk) {
+                chunk += chars[j];
+              } else {
+                lines.push(chunk);
+                chunk = chars[j];
+              }
+            }
+            current = chunk;
+          } else {
+            current = tok.trim();
+          }
+        }
+      }
+      if (current.trim()) lines.push(current.trim());
+      return lines;
+    }
+
+    function wrapQrCompanyLines(ctx, fullName, maxWidth) {
+      var name = String(fullName || '').trim().replace(/\s+/g, ' ');
+      if (!name) return [];
+      if (ctx.measureText(name).width <= maxWidth) return [name];
+      // Prefer clean line break before trailing Chinese name in parentheses
+      var splitIdx = -1;
+      var m = name.match(/^([A-Za-z0-9\s&.,'’\-()\/]+?)\s*([（(].*[\u4e00-\u9fff].*[）)])$/);
+      if (m && m[1] && m[2] && /[A-Za-z]/.test(m[1])) {
+        return wrapCanvasParagraph(ctx, m[1], maxWidth).concat(wrapCanvasParagraph(ctx, m[2], maxWidth));
+      }
+      return wrapCanvasParagraph(ctx, name, maxWidth);
+    }
+
     function showClientQr(cid) {
       var client = state.clients.filter(function (c) { return c.clientId === cid; })[0];
       if (!client) return;
@@ -2441,37 +2502,70 @@
 
       var canvas = document.getElementById('qrCanvas');
       var ctx = canvas.getContext('2d');
-      var size = 300;
-      var padTop = 24;
-      var padBottom = 64;
-      canvas.width = size;
-      canvas.height = size + padTop + padBottom;
+      var scale = 2;
+      var cardW = 360;
+      var padX = 24;
+      var maxTextW = cardW - padX * 2;
+      var qrArea = 280;
+      var padTop = 22;
+      var fontStack = '"Noto Sans TC", "PingFang HK", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif';
+
+      // Measure wrapped company name lines first so height adapts cleanly
+      ctx.font = '700 15px ' + fontStack;
+      var nameLines = wrapQrCompanyLines(ctx, client.companyName, maxTextW);
+      var nameFontSize = nameLines.length > 3 ? 13.5 : 15;
+      if (nameFontSize !== 15) {
+        ctx.font = '700 ' + nameFontSize + 'px ' + fontStack;
+        nameLines = wrapQrCompanyLines(ctx, client.companyName, maxTextW);
+      }
+      var lineHeight = nameFontSize === 15 ? 22 : 20;
+      var textGapTop = 10;
+      var subGap = 14;
+      var padBottom = textGapTop + nameLines.length * lineHeight + subGap + 24;
+      var cardH = padTop + qrArea + padBottom;
+
+      canvas.width = cardW * scale;
+      canvas.height = cardH * scale;
+      canvas.style.width = '100%';
+      canvas.style.maxWidth = '320px';
+      canvas.style.height = 'auto';
+
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, cardW, cardH);
 
       if (typeof qrcode !== 'undefined') {
         var qr = qrcode(0, 'M');
         qr.addData(qrCodeValue);
         qr.make();
         var count = qr.getModuleCount();
-        var quiet = 22;
-        var cell = (size - quiet * 2) / count;
+        var quiet = 16;
+        var qrBox = qrArea - quiet * 2;
+        var cell = qrBox / count;
+        var startX = (cardW - qrBox) / 2;
+        var startY = padTop + quiet;
         ctx.fillStyle = '#004155';
         for (var r = 0; r < count; r++) {
           for (var c = 0; c < count; c++) {
             if (qr.isDark(r, c)) {
-              ctx.fillRect(quiet + c * cell, padTop + quiet + r * cell, Math.ceil(cell), Math.ceil(cell));
+              ctx.fillRect(startX + c * cell, startY + r * cell, cell + 0.35, cell + 0.35);
             }
           }
         }
       }
+
       ctx.fillStyle = '#004C63';
-      ctx.font = 'bold 16px sans-serif';
+      ctx.font = '700 ' + nameFontSize + 'px ' + fontStack;
       ctx.textAlign = 'center';
-      ctx.fillText(client.companyName, size / 2, size + padTop + 18);
+      ctx.textBaseline = 'top';
+      var textY = padTop + qrArea + textGapTop;
+      for (var li = 0; li < nameLines.length; li++) {
+        ctx.fillText(nameLines[li], cardW / 2, textY + li * lineHeight);
+      }
+
       ctx.fillStyle = '#4A6B78';
-      ctx.font = '13px sans-serif';
-      ctx.fillText('客戶編號：' + client.clientId + '（永久領信 QR）', size / 2, size + padTop + 42);
+      ctx.font = '500 13px ' + fontStack;
+      ctx.fillText('客戶編號：' + client.clientId + '（永久領信 QR）', cardW / 2, textY + nameLines.length * lineHeight + 6);
 
       var waMsg = '【' + state.companyName + ' 專屬領信 QR】\n' +
         client.companyName + '（' + client.clientId + '）你好，日後領取信件時請出示此專屬 QR 碼給職員掃描核銷，謝謝！';
