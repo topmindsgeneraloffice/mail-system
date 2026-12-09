@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230E4C62'/><text x='50%25' y='56%25' text-anchor='middle' font-size='34' fill='%23ECD287'>✉</text></svg>">
-  <title>Topminds 收信系統</title>
+  <title>Top Minds 收信系統</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
@@ -876,7 +876,7 @@
     var state = {
       pin: safeStoreGet('mail_staff_pin'),
       pinRequired: true,
-      companyName: 'Topminds',
+      companyName: 'Top Minds',
       frontendBaseUrl: (window.location.origin + window.location.pathname).replace(/index\.html$/, ''),
       staffList: [],
       clients: [],
@@ -978,6 +978,16 @@
       return null;
     }
 
+    function normalizePublicPhotoUrl(rawUrl) {
+      var u = String(rawUrl || '').trim();
+      if (!u) return '';
+      var qIdx = u.indexOf('?page=');
+      if (u.indexOf('script.google.com') !== -1 && qIdx !== -1) {
+        return state.frontendBaseUrl + u.slice(qIdx);
+      }
+      return u;
+    }
+
     function buildNotificationText(records, totalPending) {
       if (!records || !records.length) return '';
       var first = records[0];
@@ -1001,7 +1011,7 @@
           '• 目前累計待領：共 ' + pendingNum + ' 封',
           '',
           '信封相片（免登入查看）：',
-          r.photoUrl || '',
+          normalizePublicPhotoUrl(r.photoUrl) || '',
           '',
           hint,
         ];
@@ -1019,7 +1029,8 @@
         ];
         records.forEach(function (r, idx) {
           lines.push((idx + 1) + '. ' + r.recordId + '（' + r.qty + ' 封｜' + r.displayType + '）');
-          if (r.photoUrl) lines.push(r.photoUrl);
+          var cleanUrl = normalizePublicPhotoUrl(r.photoUrl);
+          if (cleanUrl) lines.push(cleanUrl);
         });
         lines.push('');
         lines.push(hint);
@@ -1111,7 +1122,7 @@
 
       apiCall(action, { id: id, t: t, pin: '' })
         .then(function (d) {
-          document.title = (d.companyName || 'Topminds') + ' 信件相片';
+          document.title = (d.companyName === 'Topminds' ? 'Top Minds' : (d.companyName || 'Top Minds')) + ' 信件相片';
           if (isHandover) {
             document.getElementById('publicPhotoBox').innerHTML =
               '<div class="public-photo-card">' +
@@ -1162,7 +1173,7 @@
 
       apiCall('ping', { pin: '' })
         .then(function (info) {
-          state.companyName = info.companyName || 'Topminds';
+          state.companyName = (info.companyName === 'Topminds' ? 'Top Minds' : (info.companyName || 'Top Minds'));
           state.pinRequired = Boolean(info.pinRequired);
           document.getElementById('appTitle').textContent = '收信系統';
           document.title = state.companyName + ' 收信系統';
@@ -1265,7 +1276,7 @@
     }
 
     function applyBootstrap(data) {
-      state.companyName = data.companyName || 'Topminds';
+      state.companyName = (data.companyName === 'Topminds' ? 'Top Minds' : (data.companyName || 'Top Minds'));
       state.staffList = data.staffList || ['職員A'];
       state.clients = data.clients || [];
 
@@ -1443,7 +1454,7 @@
             receivedAt: res.receivedAt,
             qty: res.qty,
             displayType: res.displayType,
-            photoUrl: res.photoUrl,
+            photoUrl: normalizePublicPhotoUrl(res.photoUrl),
             totalPending: res.totalPending,
             whatsappPhone: res.whatsappPhone,
             email: res.email || '',
