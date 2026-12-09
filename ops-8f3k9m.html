@@ -2482,10 +2482,13 @@
       if (!name) return [];
       if (ctx.measureText(name).width <= maxWidth) return [name];
       // Prefer clean line break before trailing Chinese name in parentheses
-      var splitIdx = -1;
-      var m = name.match(/^([A-Za-z0-9\s&.,'’\-()\/]+?)\s*([（(].*[\u4e00-\u9fff].*[）)])$/);
-      if (m && m[1] && m[2] && /[A-Za-z]/.test(m[1])) {
-        return wrapCanvasParagraph(ctx, m[1], maxWidth).concat(wrapCanvasParagraph(ctx, m[2], maxWidth));
+      var splitIdx = name.search(/\s*[（(][^()（）]*[\u4e00-\u9fff]/);
+      if (splitIdx > 0) {
+        var enPart = name.slice(0, splitIdx).trim();
+        var zhPart = name.slice(splitIdx).trim();
+        if (enPart && zhPart && /[A-Za-z]/.test(enPart)) {
+          return wrapCanvasParagraph(ctx, enPart, maxWidth).concat(wrapCanvasParagraph(ctx, zhPart, maxWidth));
+        }
       }
       return wrapCanvasParagraph(ctx, name, maxWidth);
     }
