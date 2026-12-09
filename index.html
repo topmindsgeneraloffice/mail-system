@@ -217,6 +217,61 @@
     .kv .k { font-size: 11px; color: var(--muted); display: block; }
     .kv .v { font-size: 14px; font-weight: 700; color: var(--text); }
     .stack { display: flex; flex-direction: column; gap: 10px; }
+    .batch-banner {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--gold-border);
+      color: var(--gold-text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    .batch-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #C6EBD7;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .batch-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--navy-dark);
+      flex-shrink: 0;
+    }
+    .merge-card {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .merge-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-text);
+    }
+    .merge-card-sub {
+      font-size: 12px;
+      color: #6B5308;
+      margin-top: 3px;
+      line-height: 1.45;
+    }
 
     .item-card {
       border: 1px solid var(--border);
@@ -438,6 +493,11 @@
 
     <!-- TAB 1: 收信登記 -->
     <div id="tab-receive" class="tab-panel">
+      <div id="sameClientBatchBanner" class="batch-banner hidden">
+        <span id="sameClientBatchText">連續登記模式</span>
+        <button type="button" class="btn btn-outline btn-sm" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="returnToBatchConfirm()">返回發送</button>
+      </div>
+
       <div id="receiveFormCard" class="card">
         <div class="card-title">
           <span>收信拍照登記</span>
@@ -506,19 +566,20 @@
       <!-- 提交後即時確認畫面 -->
       <div id="receiveConfirmCard" class="hidden">
         <div class="confirm-banner">
-          <h2>已登記成功！請即時通知客戶</h2>
+          <h2 id="cfHeading">已登記成功！請即時通知客戶</h2>
           <div style="font-size:13px;color:#166534;">紀錄已自動寫入 Google Sheets 並儲存相片至專屬私密資料夾。</div>
           <div class="kv-grid">
             <div class="kv"><span class="k">客戶公司</span><span class="v" id="cfCompany">-</span></div>
             <div class="kv"><span class="k">收信紀錄編號</span><span class="v" id="cfRecordId">-</span></div>
-            <div class="kv"><span class="k">本次登記</span><span class="v" id="cfDetail">-</span></div>
+            <div class="kv"><span class="k">本次批次登記</span><span class="v" id="cfDetail">-</span></div>
             <div class="kv"><span class="k">目前累計待領</span><span class="v" id="cfTotalPending" style="color:var(--navy);">-</span></div>
           </div>
-          <img id="cfThumb" class="photo-preview" style="display:block;margin-bottom:12px;" alt="已上載信封相片">
+          <div id="cfBatchList" class="batch-list"></div>
           <div class="stack">
             <a id="cfWhatsappLink" class="btn btn-wa" href="#" target="_blank" rel="noopener noreferrer">一撳開啟 WhatsApp 通知客戶</a>
-            <button type="button" class="btn btn-primary" id="cfMarkNotifiedBtn" onclick="confirmJustNotified()">發送後按此：確認已發送通知</button>
-            <button type="button" class="btn btn-outline" onclick="resetReceiveForm()">繼續登記下一封信</button>
+            <button type="button" class="btn btn-primary" id="cfAddAnotherBtn" onclick="addAnotherPhotoForSameClient()">＋ 繼續拍同一客戶下一張相（合併發送）</button>
+            <button type="button" class="btn btn-outline" id="cfMarkNotifiedBtn" onclick="confirmJustNotified()">發送後按此：確認已發送通知</button>
+            <button type="button" class="btn btn-soft" onclick="resetReceiveForm()">完成並登記下一位客戶</button>
           </div>
         </div>
       </div>
@@ -722,6 +783,7 @@
       recvPhotoBase64: '',
       pkPhotoBase64: '',
       lastSubmit: null,
+      batchSubmits: [],
       pickupData: null,
       auditData: null,
       auditSub: 'pending',
@@ -774,11 +836,96 @@
     function fmtTime(val) {
       var s = String(val || '').trim();
       if (!s) return '';
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s;
+      if (/^\d{4}-\d{2}-\d{2}\s+\d{1,2}:\d{2}/.test(s)) {
+        var m = s.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})/);
+        if (m) return m[1] + ' ' + (m[2].length === 1 ? '0' + m[2] : m[2]) + ':' + m[3];
+        return s;
+      }
       var d = new Date(s);
       if (isNaN(d.getTime())) return s;
+      try {
+        var parts = {};
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Hong_Kong',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).formatToParts(d).forEach(function (pt) { parts[pt.type] = pt.value; });
+        if (parts.year && parts.month && parts.day && parts.hour && parts.minute) {
+          var hh = parts.hour === '24' ? '00' : parts.hour;
+          return parts.year + '-' + parts.month + '-' + parts.day + ' ' + hh + ':' + parts.minute;
+        }
+      } catch (e) {}
       function p(n) { return n < 10 ? '0' + n : '' + n; }
       return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    function cleanClientPhone(raw) {
+      var d = String(raw || '').replace(/[^\d]/g, '');
+      if (d.length === 8) d = '852' + d;
+      return d;
+    }
+
+    function getClientById(cid) {
+      for (var i = 0; i < state.clients.length; i++) {
+        if (state.clients[i].clientId === cid) return state.clients[i];
+      }
+      return null;
+    }
+
+    function buildWhatsappUrlForRecords(records, totalPending, phoneOverride) {
+      if (!records || !records.length) return '';
+      var first = records[0];
+      var clientObj = getClientById(first.clientId);
+      var phone = cleanClientPhone(phoneOverride || first.whatsappPhone || (clientObj ? clientObj.whatsapp : ''));
+      if (!phone) return '';
+
+      var companyName = first.companyName || (clientObj ? clientObj.companyName : '');
+      var clientId = first.clientId;
+      var pendingNum = (typeof totalPending === 'number' && !isNaN(totalPending))
+        ? totalPending
+        : (clientObj ? clientObj.pendingCount : records.reduce(function (s, x) { return s + (parseInt(x.qty, 10) || 1); }, 0));
+      var hint = '請於辦公時間出示貴司專屬 QR Code 領取';
+      var lines;
+
+      if (records.length === 1) {
+        var r = records[0];
+        lines = [
+          '【' + state.companyName + ' 收信通知】',
+          companyName + '（' + clientId + '）你好，我們剛為貴司收到以下信件：',
+          '• 本次登記：' + r.qty + ' 封（' + r.displayType + '）',
+          '• 收信時間：' + fmtTime(r.receivedAt),
+          '• 紀錄編號：' + r.recordId,
+          '• 目前累計待領：共 ' + pendingNum + ' 封',
+          '',
+          '信封相片（免登入查看）：',
+          r.photoUrl || '',
+          '',
+          hint,
+        ];
+      } else {
+        var batchQty = records.reduce(function (s, x) { return s + (parseInt(x.qty, 10) || 1); }, 0);
+        var latestTime = fmtTime(records[records.length - 1].receivedAt);
+        lines = [
+          '【' + state.companyName + ' 收信通知】',
+          companyName + '（' + clientId + '）你好，我們剛為貴司收到以下信件：',
+          '• 本次登記：共 ' + records.length + ' 張相／' + batchQty + ' 封',
+          '• 收信時間：' + latestTime,
+          '• 目前累計待領：共 ' + pendingNum + ' 封',
+          '',
+          '信件明細與信封相片（免登入查看）：',
+        ];
+        records.forEach(function (r, idx) {
+          lines.push((idx + 1) + '. ' + r.recordId + '（' + r.qty + ' 封｜' + r.displayType + '）');
+          if (r.photoUrl) lines.push(r.photoUrl);
+        });
+        lines.push('');
+        lines.push(hint);
+      }
+      return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -1118,7 +1265,24 @@
           btn.disabled = false;
           btn.textContent = '提交登記並準備 WhatsApp 通知';
           state.lastSubmit = res;
-          showReceiveConfirmation(res);
+          // 若剛才處於同一客戶連續登記模式，則併入同一批次；否則開啟新批次
+          if (!state.batchSubmits.length || state.batchSubmits[0].clientId !== res.clientId) {
+            state.batchSubmits = [];
+          }
+          state.batchSubmits.push({
+            recordId: res.recordId,
+            clientId: res.clientId,
+            companyName: res.companyName,
+            receivedAt: res.receivedAt,
+            qty: res.qty,
+            displayType: res.displayType,
+            photoUrl: res.photoUrl,
+            totalPending: res.totalPending,
+            whatsappPhone: res.whatsappPhone,
+            thumbDataUrl: state.recvPhotoBase64,
+            notified: false,
+          });
+          showReceiveConfirmation();
           apiCall('bootstrap').then(applyBootstrap).catch(function () {});
         })
         .catch(function (err) {
@@ -1128,45 +1292,129 @@
         });
     }
 
-    function showReceiveConfirmation(res) {
-      document.getElementById('cfCompany').textContent = res.companyName + '（' + res.clientId + '）';
-      document.getElementById('cfRecordId').textContent = res.recordId;
-      document.getElementById('cfDetail').textContent = res.qty + ' 封｜' + res.displayType;
-      document.getElementById('cfTotalPending').textContent = '共 ' + res.totalPending + ' 封';
-      document.getElementById('cfThumb').src = state.recvPhotoBase64;
+    function showReceiveConfirmation() {
+      var items = state.batchSubmits;
+      if (!items.length) return;
+      var latest = items[items.length - 1];
+      var batchQty = items.reduce(function (s, x) { return s + (parseInt(x.qty, 10) || 1); }, 0);
+      var unnotifiedItems = items.filter(function (x) { return !x.notified; });
 
+      document.getElementById('sameClientBatchBanner').classList.add('hidden');
+      document.getElementById('cfHeading').textContent = items.length > 1
+        ? ('已連續登記 ' + items.length + ' 張相！可一撳合併通知')
+        : '已登記成功！請即時通知客戶';
+      document.getElementById('cfCompany').textContent = latest.companyName + '（' + latest.clientId + '）';
+      document.getElementById('cfRecordId').textContent = items.length > 1
+        ? (items[0].recordId + ' 等 ' + items.length + ' 筆')
+        : latest.recordId;
+      document.getElementById('cfDetail').textContent = items.length > 1
+        ? (items.length + ' 張相｜共 ' + batchQty + ' 封')
+        : (latest.qty + ' 封｜' + latest.displayType);
+      document.getElementById('cfTotalPending').textContent = '共 ' + latest.totalPending + ' 封';
+
+      document.getElementById('cfBatchList').innerHTML = items.map(function (it, idx) {
+        var b = it.notified
+          ? '<span class="badge badge-done">已通知</span>'
+          : '<span class="badge badge-pending">待發送</span>';
+        return (
+          '<div class="batch-item">' +
+            '<img class="batch-thumb" src="' + it.thumbDataUrl + '" alt="信封相片">' +
+            '<div style="flex:1;min-width:0;">' +
+              '<div style="font-size:13px;font-weight:700;color:var(--heading);">' + (idx + 1) + '. ' + esc(it.recordId) + '</div>' +
+              '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + it.qty + ' 封｜' + esc(it.displayType) + '｜' + esc(fmtTime(it.receivedAt)) + '</div>' +
+            '</div>' +
+            b +
+          '</div>'
+        );
+      }).join('');
+
+      var waUrl = buildWhatsappUrlForRecords(items, latest.totalPending, latest.whatsappPhone);
       var waEl = document.getElementById('cfWhatsappLink');
-      if (res.whatsappUrl) {
-        waEl.href = res.whatsappUrl;
+      if (waUrl) {
+        waEl.href = waUrl;
+        waEl.textContent = items.length > 1
+          ? ('一撳合併發送 WhatsApp（共 ' + items.length + ' 張相／' + batchQty + ' 封）')
+          : '一撳開啟 WhatsApp 通知客戶';
         waEl.classList.remove('hidden');
       } else {
         waEl.classList.add('hidden');
         showToast('此客戶未填寫 WhatsApp 電話號碼', 3500);
       }
+
       var mkBtn = document.getElementById('cfMarkNotifiedBtn');
-      mkBtn.disabled = false;
-      mkBtn.textContent = '發送後按此：確認已發送通知';
+      if (!unnotifiedItems.length) {
+        mkBtn.disabled = true;
+        mkBtn.textContent = '本批全部紀錄已確認通知';
+      } else {
+        mkBtn.disabled = false;
+        mkBtn.textContent = items.length > 1
+          ? ('發送後按此：一次過標記全部 ' + unnotifiedItems.length + ' 筆已通知')
+          : '發送後按此：確認已發送通知';
+      }
 
       document.getElementById('receiveFormCard').classList.add('hidden');
       document.getElementById('receiveConfirmCard').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function addAnotherPhotoForSameClient() {
+      if (!state.batchSubmits.length) { resetReceiveForm(); return; }
+      var first = state.batchSubmits[0];
+      var batchQty = state.batchSubmits.reduce(function (s, x) { return s + (parseInt(x.qty, 10) || 1); }, 0);
+
+      state.recvPhotoBase64 = '';
+      document.getElementById('recvCameraInput').value = '';
+      document.getElementById('recvGalleryInput').value = '';
+      document.getElementById('recvPhotoPreview').style.display = 'none';
+      document.getElementById('recvPhotoMeta').textContent = '請拍攝或選擇同一客戶的第 ' + (state.batchSubmits.length + 1) + ' 張信封相片';
+      selectQty(1);
+      document.getElementById('recvMailType').value = '普通平郵';
+      onMailTypeChange();
+      document.getElementById('recvOtherType').value = '';
+      document.getElementById('recvNote').value = '';
+
+      document.getElementById('recvClientSearch').value = '';
+      filterClientSelect('recvClientSearch', 'recvClientSelect');
+      document.getElementById('recvClientSelect').value = first.clientId;
+
+      document.getElementById('sameClientBatchText').textContent =
+        '連續登記：' + first.clientId + '（已拍 ' + state.batchSubmits.length + ' 張相／' + batchQty + ' 封，拍完會合併發 WhatsApp）';
+      document.getElementById('sameClientBatchBanner').classList.remove('hidden');
+      document.getElementById('receiveConfirmCard').classList.add('hidden');
+      document.getElementById('receiveFormCard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToBatchConfirm() {
+      if (!state.batchSubmits.length) return;
+      showReceiveConfirmation();
+    }
+
     function confirmJustNotified() {
-      if (!state.lastSubmit) return;
+      var targets = state.batchSubmits.filter(function (x) { return !x.notified; });
+      if (!targets.length) return;
       var btn = document.getElementById('cfMarkNotifiedBtn');
       btn.disabled = true;
-      btn.textContent = '正在記錄通知狀態...';
+      btn.textContent = '正在記錄 ' + targets.length + ' 筆通知狀態...';
       var staffName = document.getElementById('recvStaffSelect').value;
-      apiCall('markNotified', { recordId: state.lastSubmit.recordId, staffName: staffName })
-        .then(function (res) {
-          btn.textContent = '已確認通知（' + res.notifiedAt + '）';
-          showToast('已記錄為「已通知」');
+
+      Promise.all(targets.map(function (it) {
+        return apiCall('markNotified', { recordId: it.recordId, staffName: staffName })
+          .then(function (res) { it.notified = true; return res; });
+      }))
+        .then(function (results) {
+          var lastAt = results.length ? results[results.length - 1].notifiedAt : '';
+          showReceiveConfirmation();
+          btn.disabled = true;
+          btn.textContent = '已全部標記通知（' + fmtTime(lastAt) + '）';
+          showToast('已將 ' + targets.length + ' 筆紀錄標記為「已通知」');
           apiCall('bootstrap').then(applyBootstrap).catch(function () {});
         })
         .catch(function (err) {
           btn.disabled = false;
-          btn.textContent = '發送後按此：確認已發送通知';
+          btn.textContent = targets.length > 1
+            ? ('發送後按此：一次過標記全部 ' + targets.length + ' 筆已通知')
+            : '發送後按此：確認已發送通知';
           handleRpcError(err);
         });
     }
@@ -1174,6 +1422,8 @@
     function resetReceiveForm() {
       state.recvPhotoBase64 = '';
       state.lastSubmit = null;
+      state.batchSubmits = [];
+      document.getElementById('sameClientBatchBanner').classList.add('hidden');
       document.getElementById('recvCameraInput').value = '';
       document.getElementById('recvGalleryInput').value = '';
       document.getElementById('recvPhotoPreview').style.display = 'none';
@@ -1393,13 +1643,46 @@
       if (sub === 'notifications') {
         var nrows = state.auditData.notifications;
         if (!nrows.length) { box.innerHTML = '<div class="empty-tip">沒有符合條件的通知紀錄。</div>'; return; }
-        box.innerHTML = nrows.map(function (r) {
+
+        // 偵測同一客戶有 2 筆或以上「待領且未通知」紀錄，提供一鍵合併補發
+        var unnotifiedGroups = {};
+        nrows.forEach(function (r) {
+          if (r.status === '待領' && r.notifyStatus !== '已通知') {
+            if (!unnotifiedGroups[r.clientId]) unnotifiedGroups[r.clientId] = [];
+            unnotifiedGroups[r.clientId].push(r);
+          }
+        });
+        var mergeHtml = '';
+        Object.keys(unnotifiedGroups).forEach(function (cid) {
+          var grp = unnotifiedGroups[cid].slice().reverse();
+          if (grp.length < 2) return;
+          var cObj = getClientById(cid);
+          var grpQty = grp.reduce(function (s, x) { return s + (parseInt(x.qty, 10) || 1); }, 0);
+          var mergedWa = buildWhatsappUrlForRecords(grp, cObj ? cObj.pendingCount : grpQty);
+          var idsCsv = grp.map(function (x) { return x.recordId; }).join(',');
+          mergeHtml +=
+            '<div class="merge-card">' +
+              '<div class="item-top">' +
+                '<div class="merge-card-title">' + esc(grp[0].companyName) + '（' + esc(cid) + '）</div>' +
+                '<span class="badge badge-unnotified">' + grp.length + ' 筆未通知</span>' +
+              '</div>' +
+              '<div class="merge-card-sub">共 ' + grp.length + ' 張相／' + grpQty + ' 封（' + esc(idsCsv.replace(/,/g, '、')) + '），可合併成一條 WhatsApp 發送：</div>' +
+              '<div class="item-actions">' +
+                (mergedWa ? ('<a class="btn btn-wa btn-sm" href="' + esc(mergedWa) + '" target="_blank" rel="noopener noreferrer">合併發送 WhatsApp</a>') : '') +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="markAuditBatchNotified(\'' + esc(idsCsv) + '\')">全部標記已通知</button>' +
+              '</div>' +
+            '</div>';
+        });
+
+        box.innerHTML = mergeHtml + nrows.map(function (r) {
           var isNotified = r.notifyStatus === '已通知';
           var nBadge = isNotified ? '<span class="badge badge-done">已通知</span>' : '<span class="badge badge-unnotified">未通知</span>';
           var sBadge = r.status === '已領' ? '<span class="badge badge-navy">已領</span>' : '<span class="badge badge-pending">待領</span>';
           var notifyInfo = isNotified
             ? ('通知時間：' + esc(fmtTime(r.notifiedAt)) + (r.notifiedBy ? ('（' + esc(r.notifiedBy) + '）') : ''))
             : '尚未記錄通知，可按下方按鈕補發';
+          var cObj = getClientById(r.clientId);
+          var cleanWa = buildWhatsappUrlForRecords([r], cObj ? cObj.pendingCount : undefined) || r.whatsappUrl;
           return (
             '<div class="item-card">' +
               '<div class="item-top">' +
@@ -1409,7 +1692,7 @@
               '<div class="item-sub">' + r.qty + ' 封｜' + esc(r.displayType) + '｜收信：' + esc(fmtTime(r.receivedAt)) + '<br>' + notifyInfo + '</div>' +
               '<div class="item-actions">' +
                 '<button type="button" class="btn btn-outline btn-sm" onclick="previewPhoto(\'' + esc(r.fileId) + '\',\'' + esc(r.recordId) + '\')">睇原圖</button>' +
-                (r.whatsappUrl ? ('<a class="btn btn-wa btn-sm" href="' + esc(r.whatsappUrl) + '" target="_blank" rel="noopener noreferrer">開 WhatsApp</a>') : '') +
+                (cleanWa ? ('<a class="btn btn-wa btn-sm" href="' + esc(cleanWa) + '" target="_blank" rel="noopener noreferrer">開 WhatsApp</a>') : '') +
                 (!isNotified ? ('<button type="button" class="btn btn-primary btn-sm" onclick="markAuditNotified(\'' + esc(r.recordId) + '\')">標記已通知</button>') : '') +
               '</div>' +
             '</div>'
@@ -1449,6 +1732,22 @@
       apiCall('markNotified', { recordId: recordId, staffName: staffName })
         .then(function () {
           showToast('已更新為已通知');
+          loadAudit();
+          apiCall('bootstrap').then(applyBootstrap).catch(function () {});
+        })
+        .catch(handleRpcError);
+    }
+
+    function markAuditBatchNotified(idsCsv) {
+      var ids = String(idsCsv || '').split(',').filter(Boolean);
+      if (!ids.length) return;
+      var staffName = document.getElementById('recvStaffSelect').value || state.staffList[0];
+      showToast('正在批次標記 ' + ids.length + ' 筆已通知...');
+      Promise.all(ids.map(function (rid) {
+        return apiCall('markNotified', { recordId: rid, staffName: staffName });
+      }))
+        .then(function () {
+          showToast('已將 ' + ids.length + ' 筆紀錄全部標記為已通知');
           loadAudit();
           apiCall('bootstrap').then(applyBootstrap).catch(function () {});
         })
